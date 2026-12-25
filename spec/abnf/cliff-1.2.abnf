@@ -1,0 +1,94 @@
+; CLIFF 1.2 outer grammar, RFC 5234 and RFC 7405.
+; This grammar applies ONLY to documents declaring CLIFF 1.2.
+; Route 1.0 and 1.1 to their original rules, including their version lines.
+; Input units here are UTF-8 octets. Verify UTF-8, remove at most one leading BOM,
+; normalize CRLF to LF, reject bare CR, and append a missing final LF.
+; Record blank/comment boundaries before discarding those lines. No
+; continuation can cross such a boundary. Do not pre-strip terminators.
+; WSP is outer whitespace only. Literal tabs in strings are invalid.
+
+cliff-file          = version-line *header-line *section
+version-line        = *WSP %s"CLIFF" SP %s"1.2" line-end
+line-end            = *WSP [ terminator ] *WSP LF
+terminator          = "," / ";"
+header-line         = field-line
+section             = section-line *group-metadata-line *entry
+section-line        = *WSP "[" group-path "]" line-end
+group-path          = name *( "." name )
+group-metadata-line = field-line
+entry               = entry-line *field-line
+entry-line          = *WSP "<" name ">" line-end
+
+field-line          = *WSP ( clear-field line-end /
+                      valued-field line-end *continuation-line )
+valued-field        = key assign-op value / inherited-key replace-op value
+clear-field         = inherited-key replace-op
+assign-op           = *WSP ( ":" / "=" ) *WSP
+replace-op          = *WSP "::" *WSP
+inherited-key       = %s"format" / %s"context" / %s"type" /
+                      %s"emotion" / %s"max-width"
+continuation-line   = *WSP ( string-value / continued-list ) line-end
+; A single bare token without inner space or comma is a section.
+continued-list      = "[" ( *WSP / 1*WSP list-items *WSP /
+                      string *WSP / list-item 1*WSP /
+                      list-item *WSP "," *WSP [ list-items ] *WSP ) "]"
+key                 = name
+value               = string-value / list / integer / name / language-tag
+string-value        = string *( *WSP string )
+list                = "[" *WSP [ list-items ] *WSP "]"
+list-items          = list-item *( *WSP "," *WSP list-item ) *WSP [ "," ]
+list-item           = string / integer / name / language-tag
+
+; INTERSECTION: A field-line whose key is exactly "format" MUST ALSO
+; match format-line in full. There is no generic-value fallback.
+; No continuation, repairs, detection or case folding. Once per scope.
+format-line         = *WSP %s"format" ( assign-op format-tag /
+                      replace-op [ format-tag ] ) line-end
+format-tag          = %s"plain" / %s"mf1" / %s"mf2"
+
+name                = 1*name-char
+name-char           = ALPHA / DIGIT / "_" / "-"
+tag-name            = %x61-7A *( %x61-7A / DIGIT / "-" )
+integer             = 1*DIGIT
+language-tag        = ALPHA *( ALPHA / DIGIT / "-" )
+string              = double-string / single-string
+double-string       = DQUOTE *( double-char / double-escape ) DQUOTE
+double-char         = %x20-21 / %x23-5B / %x5D-7E / non-ascii
+double-escape       = "\" ( DQUOTE / "\" / %s"n" / %s"r" / %s"t" )
+single-string       = SQUOTE *( single-char / single-escape ) SQUOTE
+single-char         = %x20-26 / %x28-5B / %x5D-7E / non-ascii
+single-escape       = "\" ( SQUOTE / "\" / %s"n" / %s"r" / %s"t" )
+
+; Valid non-ASCII scalar encoded as one UTF-8 sequence.
+; Raw C0, DEL and C1 are excluded. Escaped HT, LF and CR are legal.
+non-ascii           = %xC2 %xA0-BF / %xC3-DF tail
+                    / %xE0 %xA0-BF tail
+                    / %xE1-EC 2tail
+                    / %xED %x80-9F tail
+                    / %xEE-EF 2tail
+                    / %xF0 %x90-BF 2tail
+                    / %xF1-F3 3tail
+                    / %xF4 %x80-8F 2tail
+tail                = %x80-BF
+; Import WSP, SP, DQUOTE, LF, ALPHA and DIGIT from RFC 5234 Appendix B.1.
+SQUOTE              = %x27
+
+; Apply the field types, scope, cardinality, continuation compatibility,
+; BCP 47, identifiers, vocabularies, variants and resource constraints
+; from the specification. There is no brace-balance pass for 1.2.
+; Only source and target are messages. At the head only format may
+; use ::. At group and entry scopes all five inherited keys may use ::.
+; Match :: before :. A bare :: clears and closes the field on this line.
+; A valid section-line takes priority over a possible list continuation.
+; Collect paths before binding. Fold header, actual path prefixes from
+; shortest to longest, then entry. Clear cuts off earlier declarations.
+; Finalize type, emotion and format only after applying local operations.
+
+; Apply section 5 before grammar matching. Detect a strict section before
+; any tolerant repair. A blank, terminator-only or comment line closes
+; continuation eligibility. A clear cannot have continuations.
+; Raw U+2028 and U+2029 in literals are data. Split on LF after CRLF folding.
+; Interpret bare tokens by field. max-width is decimal 1..2147483647.
+; Keep every occurrence. Only after complete structural parsing, group
+; entries by namespace.clan.group-path.entry-id, never by short ID alone.
+; Report all repeated full IDs and paths as defined in section 10.

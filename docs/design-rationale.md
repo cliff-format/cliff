@@ -24,10 +24,9 @@ keep every ancestor open and align every closing tag.
 CLIFF is a flat sequence of typed lines. The current section sets the context
 path; the `<id>` marker starts a record; `key: value` lines attach to the
 nearest record positionally, and their indentation carries no meaning.
-Inserting, deleting, or rewriting one line can never leave an
-unclosed element. The worst realistic failure is a misplaced field, which a
-single-pass validator detects without any stack beyond "which entry are we
-in".
+Changing one field requires no matching section end tag. A misplaced marker
+can still change the identity or inherited context of later entries. Check
+the complete set of canonical IDs and effective values after an edit.
 
 ## 3. Why `[group.path]` sections
 
@@ -289,27 +288,25 @@ model already knows someone is speaking, and `context` carries who.
 Machine-readable identity can be reconstructed by tools from the canonical ID
 and group path when needed.
 
-## 12. Why there is no `format` field
+## 12. Why CLIFF 1.2 declares the message format
 
-MessageFormat dialect is a property of each string, and strings already
-declare themselves:
+A brace can be part of a message pattern, a code example or a literal
+character in dialogue. In the [external text audit](https://github.com/cliff-format/cliff-test/blob/main/benchmark/external-v1.2/report.md),
+two packets contained literal closing braces that CLIFF 1.1 rejected.
+The same text passed in 1.2 using the default `plain` format. See the [archived audit](https://github.com/cliff-format/cliff-test/blob/v1.1/benchmark/external-v1.1/report.md).
 
-1. MF2 markers (`{{`, `}}`, `.match`, `.input`, `.local`) → MF2;
-2. else `{...}` → MF1;
-3. else plain text.
+For a pattern, declare `mf1` or `mf2` on the header, a group or an entry.
+The effective declaration applies to both sides of an entry. On the
+392-entry benchmark, declaring 20 MF1 patterns added 100 tokens compared
+with 1.1 under the same workflow. Readers retain the old interpretation
+when opening a 1.0 or 1.1 file.
 
-A `format` field duplicates that information and drifts (the field says `mf1`
-while the string is plain). Auto-detection is deterministic and removes a
-whole class of consistency errors. MF2 is the preferred dialect for new
-content; MF1 remains accepted.
+## 13. Why messages live inside strings
 
-## 13. Why ICU lives inside strings
-
-Modern localization needs plurals, selects, and placeholders. CLIFF does not
-re-encode ICU as XML-like elements; it stores MF1/MF2 verbatim in quoted
-strings and validates brace balance. A broken ICU expression is a local
-string error, never document corruption, because `{` and `}` only appear
-inside quoted strings.
+The file grammar handles quoted strings. The selected message grammar
+handles plurals, selectors and placeholders within the decoded values.
+A tool can distinguish malformed file syntax from a message validation
+error and report incomplete runtime checks separately.
 
 ## 14. Why `max-width` counts display cells
 
@@ -335,7 +332,6 @@ A translator can be handed a file with all comments deleted and lose nothing.
 | translation-memory data | Belongs in a TM database |
 | `msgid_plural`/`msgstr[n]` | ICU MessageFormat replaces plural arrays |
 | segment-level markup (`<mrk>`, `<ph>`) | ICU placeholders carry the same information without structural tags |
-| `format` | Auto-detected per string (this document §12; spec §14) |
 | `term` header lines | Handled by `variant: glossary` files referenced via `dependency` |
 | `character`, `genre`, `audience`, `setting`, `register` | Folded into generic `info` prose |
 
