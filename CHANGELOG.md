@@ -1,6 +1,10 @@
 # Changelog
 
-CLIFF is versioned as 1.1.0. See the Git history for the complete record of changes.
+## 1.2.0 — 2026-12-25
+
+- Add CLIFF 1.2.0 coverage for explicit message formats, recursive metadata and document-wide identity checks. Keep historical versions separate.
+
+- Update the [comparison](docs/comparison.md) with CLIFF 1.2 offline results.
 
 ## 1.1.0 — 2026
 

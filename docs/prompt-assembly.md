@@ -1,6 +1,6 @@
 # CLIFF Prompt Assembly for AI Translation
 
-CLIFF 1.1 is designed so a translation model can read the same file it will
+CLIFF 1.2 is designed so a translation model can read the same file it will
 edit. No intermediate JSON wrapping is needed. This document defines the
 recommended (non-normative) prompt assembly.
 
@@ -8,7 +8,7 @@ recommended (non-normative) prompt assembly.
 
 Send the model:
 
-1. the `CLIFF 1.1` version line and the header;
+1. the `CLIFF 1.2` version line and the header;
 2. the current section header and its group metadata;
 3. the batch of entries to translate (each with its effective context);
 4. instruction lines built from the header `standard` fields;
@@ -20,17 +20,11 @@ treat them as translation input.
 
 ## 2. Effective context computation
 
-Before prompting, compute for each entry:
-
-- effective `context` = group `context` lines + entry `context` lines
-  (joined with spaces);
-- effective `type` = entry or group value (required);
-- effective `emotion` = entry value, group value, or the default derived from
-  `type` (`objective` for non-speech, `neutral` for speech);
-- effective `max-width` = entry or group value;
-- relevant glossary entries from `dependency` files.
-
-If a field is absent, output nothing — do not inject empty placeholders.
+Resolve the complete file before selecting a batch. Include the ancestor
+groups that contribute metadata, even when their declarations come later in
+the file. Preserve assignments, replacements and clears. For each entry,
+check `format`, `context`, `type`, `emotion` and `max-width`. Keep absent
+values distinct from explicit empty values. Include relevant glossary terms.
 
 ## 3. Recommended prompt
 
@@ -45,7 +39,8 @@ Rules:
   add or remove underscores, and do not "tidy" a group path: the id is the
   match key, and a renamed id throws away the existing translation.
 - Fill in target for each entry and set the correct status.
-- Preserve ICU MessageFormat syntax exactly (MF1 {...} and MF2 {{...}}).
+- Use the same declared format for source and target. Treat braces in plain
+  text as literal. Preserve arguments and selectors in mf1 and mf2 messages.
 - Follow the standard lines and the attached glossary entries.
 - Match the declared type and emotion tags.
 - Respect max-width display cells (Latin/digit=1, CJK/fullwidth/emoji=2).
@@ -84,4 +79,4 @@ long file, a model that cannot be re-prompted — parse it in tolerant mode
 resulting repair report back as the corrective prompt. Appendix C of the
 specification defines exactly what tolerant parsing may and may not repair;
 it never guesses a missing field, a tag outside its vocabulary, or an
-unbalanced ICU expression, so a repair report is always safe to act on.
+invalid message. Review each repair and validate the result before saving.

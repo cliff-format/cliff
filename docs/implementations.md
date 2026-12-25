@@ -1,6 +1,6 @@
 # CLIFF Implementations
 
-This page registers CLIFF 1.1 implementations and their conformance level, in
+This page registers CLIFF implementations and their conformance level, in
 the style of the TOML and YAML implementation lists. To list a project, open
 a PR adding it here with a link and the conformance row it passed.
 
@@ -11,9 +11,19 @@ a PR adding it here with a link and the conformance row it passed.
 | **Validator** | Parses the ABNF grammar and enforces every semantic constraint of the specification; reports line-numbered, categorized errors. |
 | **Parser** | Tolerant parser: accepts valid documents and ignores unknown `x-` fields with warnings. |
 | **Tolerant parser** | Additionally implements the opt-in tolerant mode of the specification's Appendix C: the seven permitted relaxations, deterministic identifier normalization, documented collision handling, and a report for every repair. |
-| **Serializer** | Produces canonical CLIFF 1.1 (§17 Serialization), including the file name convention. |
+| **Serializer** | Produces canonical output for the declared version (§17 Serialization). |
 | **Style checker** | Reports deviations from `style/README.md` as warnings; it MUST NOT report a style deviation as an error. |
 | **Converter** | Bidirectional mapping to another format (XLIFF, PO, Fluent, JSON, CSV), documented lossy conversions. |
+
+## SDK verification
+
+The [1.2 dataset check](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md)
+compares [Python](https://github.com/cliff-format/cliff-python),
+[JavaScript](https://github.com/cliff-format/cliff-js) and
+[.NET](https://github.com/cliff-format/cliff-dotnet). All three agreed on the
+tested fields and canonical output for 7,313 documents each. This check
+covers valid corpus inputs. See the [conformance vectors](https://github.com/cliff-format/cliff-test/tree/main/tests/conformance/1.2)
+for malformed inputs and message validation.
 
 ## Reference implementation
 
@@ -30,9 +40,10 @@ a PR adding it here with a link and the conformance row it passed.
 | Token benchmark | [cliff-test/tools/token_benchmark.py](https://github.com/cliff-format/cliff-test/tools/token_benchmark.py) |
 | Edit robustness protocol | [cliff-test/tests/edit-robustness](https://github.com/cliff-format/cliff-test/tests/edit-robustness) |
 | Translation quality corpus | [cliff-test/tests/quality](https://github.com/cliff-format/cliff-test/tests/quality) |
-| **CLARION benchmark** (format-vs-format) | [cliff-test/BENCHMARK.md](https://github.com/cliff-format/cliff-test/BENCHMARK.md) — the measured evidence (the tables and the protocol behind each) + public data bundle |
-| Benchmark data bundle (raw + computed) | [cliff-test/benchmark/clarion-2026-09-21](https://github.com/cliff-format/cliff-test/benchmark/clarion-2026-09-21) |
-| Benchmark tooling | [cliff-test/tools/audit_report.mjs](https://github.com/cliff-format/cliff-test/tools/audit_report.mjs) (audit + unified metrics), [cliff-test/tools/qe_score.py](https://github.com/cliff-format/cliff-test/tools/qe_score.py) (reference-free QE, optional), [cliff-test/tools/package_benchmark.py](https://github.com/cliff-format/cliff-test/tools/package_benchmark.py) (public bundle) |
+| **CLIFF 1.2 offline benchmark** | [Ten formats and three SDKs](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md) |
+| Historical CLARION study | [Original results](https://github.com/cliff-format/cliff-test/blob/v1.1/BENCHMARK.md) |
+| Benchmark data bundle (raw + computed) | [cliff-test/benchmark/clarion-2026-09-21](https://github.com/cliff-format/cliff-test/tree/v1.1/benchmark/clarion-2026-09-21) |
+| Benchmark tooling | [cliff-test/tools/audit_report.mjs](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/audit_report.mjs) (audit + unified metrics), [cliff-test/tools/qe_score.py](https://github.com/cliff-format/cliff-test/tools/qe_score.py) (reference-free QE, optional), [cliff-test/tools/package_benchmark.py](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/package_benchmark.py) (public bundle) |
 
 ## Third-party implementations
 
