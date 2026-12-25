@@ -1,79 +1,53 @@
-# CLIFF vs. Common Translation Formats
+# Comparing CLIFF 1.2 with other localization formats
 
-## Property table
+Choose a format based on what has to survive the next edit. A compact
+key-value file can be a good delivery format. A working file may also
+need a review state, inherited context, width constraints and a declaration
+that distinguishes literal braces from MessageFormat syntax.
 
-| Property | CLIFF 1.1 | XLIFF 2.1/2.2 | GNU PO | JSON | CSV | Fluent | YAML | TOML |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Structural nesting | flat, line-local | deep, paired tags | flat | deep, braces/brackets | flat | flat-ish (select blocks) | indentation | sections + arrays |
-| Closing delimiters at structure level | none (brackets close on one line) | `</...>` everywhere | none | `}`/`]` | none | `}` for select variants | none (indentation) | `]`, `}` |
-| Per-entry context | first-class + inheritable | available via `<meta>` | `#.` comments (lossy) | ad hoc | missing | attributes/comments | ad hoc | ad hoc |
-| Required content typing (`type`) | ✅ 26 closed tags | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Fixed emotion tags | ✅ 23 tags | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Fixed status tags | ✅ 4 tags, required | ✅ `state` | fuzzy only | ❌ | ❌ | ❌ | ❌ | ❌ |
-| ICU MessageFormat | ✅ verbatim MF1/MF2, auto-detected | payload available | partial (plural) | payload available | problematic | own `select` syntax | payload available | payload available |
-| Stable source-independent ID | ✅ | ✅ | ❌ (`msgid` = source) | schema-dependent | ❌ | ✅ | schema-dependent | schema-dependent |
-| Glossary as data | ✅ `variant: glossary` files + `dependency` | ✅ glossary module (2.2 Part 2) | external | ad hoc | none | `-term` | ad hoc | ad hoc |
-| Comment safety | comments inert; data is data | comments are data | **comments carry data** | no comments | no comments | comments are data | comments are data | comments are data |
-| Human readability | high | low | medium | medium | low | medium-high | high | high |
-| Per-entry LLM token overhead | low | very high | medium | high | low but no context | low-medium | medium | medium |
-| Ecosystem tooling (today) | new | mature | mature | universal | universal | mature (Mozilla) | universal | mature |
+## File size and fidelity
 
-## Token overhead (relative, structural only)
+The [1.2 benchmark](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md)
+uses 16 documents with 392 entries. The first two columns count untranslated
+file tokens with `o200k_base`. The last two count shared facts and effective
+MF1 declarations recovered after exporting and reopening bilingual files.
 
-For a 20-entry UI translation set carrying equivalent semantics:
+| Export | Stripped input | Native context | Facts / 2,464 | MF1 / 20 |
+|---|---:|---:|---:|---:|
+| cliff | 24,198 | 47,375 | 2,464 | 20 |
+| po | 26,738 | 61,484 | 2,414 | 0 |
+| json-plain | 20,423 | 61,923 | 2,023 | 0 |
+| yaml-cliff | 23,676 | 63,276 | 2,464 | 20 |
+| json-cliff | 26,764 | 73,785 | 2,464 | 20 |
+| fluent | 39,659 | 74,556 | 2,414 | 0 |
+| ios | 41,028 | 75,925 | 2,414 | 0 |
+| android | 43,479 | 77,980 | 2,414 | 0 |
+| xliff-2.1 | 29,624 | 105,932 | 2,464 | 0 |
+| csv | 28,684 | 140,469 | 2,464 | 0 |
 
-| Format | Structural tokens (approx.) | Notes |
-| --- | --- | --- |
-| CLIFF 1.1 | 1× | keys only where information exists |
-| CSV (minimal, lossy) | 0.8–1× | loses context, nesting, lists |
-| CSV (context-preserving) | ~3× | repeats family/group context per row |
-| PO | 1.4–1.5× | comments-as-data plus msgid/msgstr duplication |
-| Fluent | 1.1–1.4× | line-oriented but `term`/attribute/select overhead |
-| YAML/TOML | 1.3–1.8× | indentation or array brackets |
-| JSON | 2.5–2.7× | brackets, quotes, commas per nesting level |
-| XLIFF 2.1/2.2 | 2.5–3× | open+close tag per element |
+CLIFF had the smallest context-carrying files. It used 22.9% fewer tokens
+than PO, which also lost 50 shared facts in this round trip. The three
+CLIFF representations preserved all 20 MF1 declarations. The other adapters
+can retain literal pattern text without returning the declaration. This
+distinction matters when reopening a file for another round of editing.
 
-**The table above is an estimate, not a measurement.** It was drawn before the format
-was measured: structural overhead per entry on a 20-entry set, by inspection. The
-exact per-format token costs, with the protocol behind them, are in
-[cliff-test/BENCHMARK.md](https://github.com/cliff-format/cliff-test/blob/main/BENCHMARK.md)
-and its data bundle
-[benchmark/clarion-2026-09-21](https://github.com/cliff-format/cliff-test/tree/main/benchmark/clarion-2026-09-21):
-on the 392-entry CLARION corpus, CLIFF's context-carrying document is **47 499** tokens
-against **52 753** for yaml-cliff and **140 693** for csv. Where the two disagree, the
-measurement is the number to quote — the table describes a hand-sized UI set, the
-measurement a 16-document corpus carrying the full context payload.
+Plain JSON used the fewest tokens on stripped files. Adding the same brief
+to each stripped file in a prompt is a separate experiment. For example, the
+brief prompts used 49,574 tokens for plain JSON and 53,429 for CLIFF.
 
-Measured benchmark output is also produced by the separate
-[cliff-test](https://github.com/cliff-format/cliff-test) project
-(`cliff-test/tools/token_benchmark.py`, a deterministic 16-unit benchmark) and written
-to `cliff-test/tests/benchmark/report.md`.
+These results depend on the converters and payloads. JSON-CLIFF and
+YAML-CLIFF include the SDK's operation maps. The tested CSV dialect carries
+metadata in columns. Alternative schemas and tools may give different results.
 
-## Why not extend one of the existing formats?
+## Text preservation
 
-- **XLIFF** has the right data model (and 2.2 Part 2 adds the glossary
-  module), but its surface syntax is hostile to AI editing. CLIFF borrows its
-  concepts (`file/group/unit`, `source/target`, `state`, glossary) and removes
-  the paired-tag syntax.
-- **PO** is flat and cheap but encodes data in comments and uses source text
-  as the identity key.
-- **JSON** is universal but structurally fragile under LLM edits, with high
-  quote/brace noise.
-- **CSV** is cheap but has no grouping, error-prone escaping, and context
-  columns degrade into free text.
-- **Fluent** is a strong line-oriented runtime/authoring format, but it is
-  message-focused rather than workflow-focused: no status model, no canonical
-  project IDs, and its `select` is not ICU.
-- **YAML/TOML** are good general data languages, but neither defines a
-  translation data model; CLIFF's fixed fields *are* the model.
+The [external audit](https://github.com/cliff-format/cliff-test/blob/main/benchmark/external-v1.2/report.md)
+checked 28,437 records from ten sources. All ten exporters passed every
+applicable source, edit and reference check. This test measures exact
+recovery of the supplied text. It does not assess translation quality.
 
-## Interoperability positioning
+## Interoperability
 
-CLIFF is a **working hub**, not a runtime replacement:
-
-```
-XLIFF 2.1/2.2 ⇄ CLIFF 1.1 ⇄ PO / Fluent / JSON / CSV / XLSX (via tools)
-```
-
-Normative mappings are specified in
-[../spec/cliff-1.1.0.md](../spec/cliff-1.1.0.md) §18.
+Use the [interoperability mappings](../spec/cliff-1.2.0.md#18-interoperability)
+to review which fields a destination supports. Before discarding the working
+file, compare the recovered IDs, effective fields and message declarations.
