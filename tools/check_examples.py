@@ -13,7 +13,7 @@ can decide:
    presentation of specification 5.3; it only has to be stable.
 
 2. **No drift between the grammar, the style guide, and the implementation.**
-   The ``name-char`` production in ``spec/abnf/cliff-1.1.abnf``, the
+   The ``name-char`` production in ``spec/abnf/cliff-1.2.abnf``, the
    machine-readable regexes in ``style/README.md`` (marked with
    ``<!-- check: ... -->``), and the constants in ``cliff_format.identifiers``
    must agree. A drift guard is the only thing that keeps a reader-facing table
@@ -55,6 +55,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Documentation that carries ```cliff fences worth checking.
 DOC_FILES = [
+    "spec/cliff-1.2.0.md",
     "spec/cliff-1.1.0.md",
     "style/README.md",
     "README.md",
@@ -64,17 +65,16 @@ DOC_FILES = [
 ]
 
 FENCE_RE = re.compile(
-    r"^```(?P<tag>[A-Za-z0-9_-]*)[ \t]*\r?\n(?P<body>.*?)^```[ \t]*$", re.M | re.S
+    r"^```(?P<tag>[A-Za-z0-9_-]*)[ \t]*\r?\n(?P<body>.*?)^```[ \t]*$",
+    re.MULTILINE | re.DOTALL,
 )
 FRAGMENT_RE = re.compile(r"<!--\s*fragment:\s*(?P<reason>[^>]*?)\s*-->")
-NON_CANONICAL_RE = re.compile(
-    r"<!--\s*non-canonical:\s*(?P<reason>[^>]*?)\s*-->"
-)
+NON_CANONICAL_RE = re.compile(r"<!--\s*non-canonical:\s*(?P<reason>[^>]*?)\s*-->")
 FRAGMENT_WINDOW = 120
-VERSION_LINE_RE = re.compile(r"^(?:CLIFF|cliff)\s+\d", re.M)
+VERSION_LINE_RE = re.compile(r"^(?:CLIFF|cliff)\s+\d", re.MULTILINE)
 
 # The ABNF production the implementation mirrors.
-ABNF_NAME_RE = re.compile(r"^name-char\s*=\s*(?P<rhs>[^\r\n;]+)", re.M)
+ABNF_NAME_RE = re.compile(r"^name-char\s*=\s*(?P<rhs>[^\r\n;]+)", re.MULTILINE)
 
 # The style guide's machine-readable blocks, keyed by their marker comment.
 CHECK_MARKER_RE = re.compile(r"<!--\s*check:\s*(?P<name>[a-z-]+)\s*-->")
@@ -105,7 +105,7 @@ def _load_cliff_format(root: Path):
     if sibling.is_dir() and str(sibling) not in sys.path:
         sys.path.insert(0, str(sibling))
     try:
-        import cliff_format  # noqa: PLC0415 - imported after the path setup
+        import cliff_format
     except ModuleNotFoundError:
         print(
             "error: cliff_format is not importable. Install cliff-python or run with\n"
@@ -123,7 +123,7 @@ def check_examples(root: Path, report: Report, cliff_format, advisories) -> int:
     for path in files:
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(root)
-        is_current = path.parent.name.endswith("1.1.0")
+        is_current = path.parent.name.endswith("1.2.0")
         try:
             document = cliff_format.parse(text, path=path)
         except Exception as exc:  # noqa: BLE001 - report, do not crash
@@ -157,9 +157,10 @@ def check_examples(root: Path, report: Report, cliff_format, advisories) -> int:
             f"{rel}: serialization is not idempotent",
         )
         report.check(
-            document.spec_version == ("1.1" if is_current else "1.0"),
+            document.spec_version
+            == path.relative_to(root / "spec" / "examples").parts[0][6:9],
             f"{rel}: declared version {document.spec_version!r} does not match its "
-            f"{'current' if is_current else 'frozen 1.0'} example directory",
+            f"{'current' if is_current else 'older'} example directory",
         )
     return len(files)
 
@@ -180,6 +181,9 @@ def check_fences(root: Path, report: Report, cliff_format, advisories) -> int:
                 continue
             after = text[match.end() : match.end() + FRAGMENT_WINDOW]
             fragment = FRAGMENT_RE.search(body) or FRAGMENT_RE.search(after)
+            # Frozen 1.1 section 7 illustrates the header alone.
+            if name == "spec/cliff-1.1.0.md" and not re.search(r"(?m)^\s*\[", body):
+                continue
             if fragment is not None:
                 continue
             checked += 1
@@ -247,16 +251,16 @@ def check_style_regexes(root: Path, report: Report, identifiers) -> None:
 
 def check_abnf(root: Path, report: Report, identifiers) -> None:
     """Check 2b: the ABNF name-char production matches the implementation."""
-    text = (root / "spec" / "abnf" / "cliff-1.1.abnf").read_text(encoding="utf-8")
+    text = (root / "spec" / "abnf" / "cliff-1.2.abnf").read_text(encoding="utf-8")
     match = ABNF_NAME_RE.search(text)
-    report.check(match is not None, "cliff-1.1.abnf no longer defines 'name-char'")
+    report.check(match is not None, "cliff-1.2.abnf no longer defines 'name-char'")
     if match is None:
         return
     alternatives = {part.strip() for part in match.group("rhs").split("/")}
     expected = set(identifiers.NAME_CHAR_ALTERNATIVES)
     report.check(
         alternatives == expected,
-        "cliff-1.1.abnf 'name-char' is "
+        "cliff-1.2.abnf 'name-char' is "
         f"{sorted(alternatives)} but the implementation allows {sorted(expected)}",
     )
 
@@ -297,7 +301,7 @@ def check_generated_examples(root: Path, report: Report) -> int:
     Runs the repository's own generator in check mode, so a converter change that
     was not followed by a regeneration fails here rather than in review.
     """
-    import subprocess  # noqa: PLC0415 - only needed for this check
+    import subprocess
 
     script = root / "tools" / "regenerate_examples.py"
     if not script.is_file():
@@ -305,6 +309,7 @@ def check_generated_examples(root: Path, report: Report) -> int:
     proc = subprocess.run(
         [sys.executable, str(script), "--check"],
         cwd=root,
+        check=False,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -326,8 +331,8 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root.resolve()
 
     cliff_format = _load_cliff_format(root)
-    from cliff_format import identifiers  # noqa: PLC0415 - after the path setup
-    from cliff_format.validator import ADVISORY_CATEGORIES  # noqa: PLC0415
+    from cliff_format import identifiers
+    from cliff_format.validator import ADVISORY_CATEGORIES
 
     report = Report()
     files = check_examples(root, report, cliff_format, ADVISORY_CATEGORIES)
