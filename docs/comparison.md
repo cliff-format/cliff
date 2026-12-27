@@ -5,6 +5,93 @@ key-value file can be a good delivery format. A working file may also
 need a review state, inherited context, width constraints and a declaration
 that distinguishes literal braces from MessageFormat syntax.
 
+## UI translation quality and value
+
+**Entry-level context ranked first for both quality and value** in a
+comparison of three native layouts. The test used *Add*, *Start*, *Screen*,
+*Home*, *Delete* and *Left* from Blender and Godot. Each label had two
+documented uses. GPT-5.6 Luna at low reasoning effort translated each use
+into Simplified Chinese, Japanese and German three times per layout.
+
+Each request contained one label. The two CLIFF inputs differed only in
+the position of the same `context` field. PO kept the scene in a `#.`
+comment and the source locations in `#:` lines. All three layouts used the
+same translation instruction. This comparison measures how the model used
+the supplied scene. It cannot estimate the benefit of adding context to
+an isolated label.
+
+| Layout | Pass / fail / unresolved | Quality | Estimated credits per 1,000 translations |
+| --- | ---: | ---: | ---: |
+| CLIFF entry (E0) | 98 / 10 / 0 | **90.74%** | **15.92** |
+| CLIFF group (G0) | 94 / 14 / 0 | 87.04% | 16.74 |
+| PO with comments (P0) | 92 / 14 / 2 | 85.19–87.04% | 17.21 |
+
+Only these 324 trials determine the ranking. Four additional prompt
+conditions contributed 432 balanced trials. Another 294 trials examined
+German *Add*, bringing the total to 1,050. Cross-language translation
+chains and repeated round trips are separate tests. The earlier document
+translation study is available for historical replay only.
+
+### Interpreting the quality scores
+
+GPT-6.3 Astra at high reasoning effort reviewed each distinct translation
+twice without seeing the scene or format. Local checks used project
+translations and competing meanings. Only unresolved cases received two
+more readings with the scene visible. The reviewers still saw no format,
+condition or prior score. All readings used the same model. The study
+has no independent human assessment.
+
+The lower bound counts passes. The upper bound also counts unresolved
+trials. The entry layout led the group layout by **3.70 percentage points**
+and PO by **3.70 to 5.56 points**. Three of the four net gains over the
+group layout came from *Add*. Resampling the six English labels 2,000
+times gave a central 95% range of 0 to +9.26 points for the entry–group
+difference. The result applies to this small UI sample.
+
+For example, *Add* can refer to a menu command that creates an item or
+to a blend mode that combines color channels.
+In the extended German sample, all three layouts passed every menu trial.
+For color blending, the entry and PO layouts each passed 24 of 24 trials.
+The group layout passed 14 of 24. Explicit instructions about group scope
+raised that count to 22 of 24. Moving the field also changed its distance
+from the source. These observations cannot establish what the model saw
+during training.
+
+### How the study assessed value
+
+The study excluded layouts dominated on quality and cost. It then chose
+the least expensive remaining layout whose worst possible paired quality
+deficit was at most two percentage points. Only E0 qualified.
+
+- **Terminology mattered.** Seven of eight newly accepted E0 trials kept
+  English terms. Five retained *Home* or *Delete* as key names in Japanese.
+  Two retained *Screen* as a blend mode in German.
+  If all newly accepted English labels remained unresolved, no layout
+  qualified. Rejecting all of them selected PO.
+- **Cache use mattered.** The two CLIFF layouts averaged 122 local prompt
+  tokens each. The cost estimate counts uncached input, cached input and
+  output at the study's fixed rates. It excludes review calls. Charging
+  all input at the uncached rate brought all three estimates to about
+  43.6 credits per 1,000 translations. File token counts alone cannot
+  predict this cost.
+
+### Evidence and reproduction
+
+The [CLIFF Test Suite](https://github.com/cliff-format/cliff-test) records
+the study at revision `4170079`. In that checkout, see
+`docs/context-study.md` for the procedure and `datasets/context-v1/focused.json`
+for the selection. The report, aggregate data and comparison table are in
+`benchmark/focused-v1.2/`. Filter `comparison.csv` to `scope=official` to
+recover the three rows above. Replaying individual judgments requires the
+original local receipts.
+
+The experiment mapped the original PO keys to controlled inputs and
+verified all 252 distinct prompts. A separate raw SDK round trip preserved
+none of the 36 original key and translation pairs exactly. A changed key
+alone can cause this mismatch. The study used the verified mapping for
+every translation. Check key preservation separately when migrating a
+project.
+
 ## File size and fidelity
 
 The [1.2 benchmark](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md)
