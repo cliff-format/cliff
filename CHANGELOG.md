@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Document the [six-label UI translation study](docs/comparison.md#ui-translation-quality-and-value),
+  including the effect of context placement, terminology and input caching.
+  Clarify the scope of the evidence in the 1.2 introduction. The grammar
+  and conformance requirements are unchanged.
+
 ## 1.2.0 — 2026-12-25
 
 - Add CLIFF 1.2.0 coverage for explicit message formats, recursive metadata and document-wide identity checks. Keep historical versions separate.
