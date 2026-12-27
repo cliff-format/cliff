@@ -38,6 +38,12 @@ the complete set of canonical IDs and effective values after an edit.
   (`namespace.clan.group-path.entry-id`), satisfying the family → group →
   entry key model without a separate `id` field.
 
+A group can provide shared context once. An entry can add a detail that
+distinguishes its meaning from a similar label. In the [UI translation
+study](comparison.md#ui-translation-quality-and-value), the tested model
+used the same scene more reliably on an entry than on a group. Both
+placements resolved to the same effective context in the test files.
+
 ## 4. Why `:` and `=` both, and why canonical is `key: value`
 
 - `key: value` is the CLIFF-native form; `key = value` is what INI/TOML users
@@ -316,10 +322,15 @@ cells: Latin/digit/halfwidth = 1, CJK/fullwidth/emoji = 2, combining marks = 0.
 
 ## 15. Why comments are inert
 
-PO's fatal flaw is carrying structured data (`#:`, `#,`, `#|`, `#.`) inside
-comment syntax: a tool that strips comments destroys references. In CLIFF, `#`
-is only a full-line developer note; every translator-relevant fact is a field.
-A translator can be handed a file with all comments deleted and lose nothing.
+CLIFF reserves `#` lines for developer notes. Store translation guidance in
+`context` and source locations in `reference` so canonical serialization
+preserves them.
+
+PO uses structured comments for several kinds of metadata. Extracted
+comments (`#.`) can describe the scene and reference lines (`#:`) identify
+source locations. Preserve them when preparing PO input. The
+[UI comparison](comparison.md#ui-translation-quality-and-value) retained
+both. When importing PO into CLIFF, follow the [interoperability rules](../spec/cliff-1.2.0.md#18-interoperability).
 
 ## 16. Fields deliberately omitted
 

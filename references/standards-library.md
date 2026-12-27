@@ -17,7 +17,7 @@ list of external references for implementers and translation-quality tooling.
 | --- | --- |
 | [XLIFF 2.1 — OASIS Standard](https://docs.oasis-open.org/xliff/v2.1/os/xliff-core-v2.1-os.html) | Data-model reference: file/group/unit, `source`/`target`, `state` |
 | [XLIFF 2.2 Part 2: Extended](https://docs.oasis-open.org/xliff/xliff-core/v2.2/cs01/xliff-extended-v2.2-cs01-part2.html) | Optional modules; the glossary module is the model for `variant: glossary` |
-| [GNU gettext PO Files](https://www.gnu.org/software/gettext/manual/html_node/PO-Files.html) | Legacy interchange; CLIFF fixes its "comments as data" flaw |
+| [GNU gettext PO Files](https://www.gnu.org/software/gettext/manual/html_node/PO-Files.html) | Map extracted comments and source locations to [CLIFF fields](../spec/cliff-1.2.0.md#18-interoperability). |
 | [ISO 17100 — Translation services requirements](https://www.iso.org/standard/59149.html) | Quality baseline for human translation process (status model rationale) |
 | [W3C ITS 2.0](https://www.w3.org/TR/its20/) | Internationalization metadata concepts (context, terminology) |
 | [Fluent 1.0](https://projectfluent.org/) | Line-oriented localization lessons; `-term` informs CLIFF's glossary variant |
@@ -47,7 +47,7 @@ list of external references for implementers and translation-quality tooling.
 | [YAML 1.2.2](https://yaml.org/spec/1.2.2/) | Human-friendly goals; the cost of whitespace-meaningful syntax to avoid |
 | [TOML 1.0.0](https://toml.io/en/v1.0.0) | Minimal key/value elegance; single-line arrays; repository layout |
 | [INI (informal)](https://en.wikipedia.org/wiki/INI_file) | One-section-per-line grouping without closing markers |
-| [PO files (GNU)](https://www.gnu.org/software/gettext/manual/html_node/PO-Files.html) | Flat entry model; the lesson that data must not hide in comments |
+| [PO files (GNU)](https://www.gnu.org/software/gettext/manual/html_node/PO-Files.html) | Flat entries with structured comments for translator guidance and references |
 
 ## Terminology and quality evaluation conventions
 
