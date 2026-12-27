@@ -41,9 +41,13 @@ CLIFF is designed for two consumers whose needs usually conflict:
 
 The format therefore uses **only line-local syntax**: every construct is one
 line; there are no multi-line open/close pairs in the structural grammar.
-Required, closed-set metadata (`type`, `emotion`, `status`) is "enforced
-orchestration": it makes translation inputs explicit instead of implicit,
-which measurably improves LLM translation quality.
+The closed vocabularies for `type`, `emotion` and `status` let tools check
+the content type, tone and review state.
+
+**Implementation note (informative).** In a [study of six English UI labels](../docs/comparison.md#ui-translation-quality-and-value),
+the tested model passed more trials when the same `context` appeared
+on the entry than when it appeared on the group. All layouts
+supplied context. The study did not test the effect of requiring metadata.
 
 ## 2. Goals and objectives
 

@@ -15,8 +15,10 @@ Send the model:
 5. the referenced glossary entries relevant to the batch (from the files
    listed in `dependency`), in CLIFF `variant: glossary` form.
 
-Delete `#` comment lines. They are developer-only and may make the model
-treat them as translation input.
+Omit CLIFF developer comments from the prompt. Preserve line boundaries
+when removing them. For PO imports, map extracted comments and references
+to [CLIFF fields](../spec/cliff-1.2.0.md#18-interoperability) before
+assembling the prompt.
 
 ## 2. Effective context computation
 
@@ -25,6 +27,12 @@ groups that contribute metadata, even when their declarations come later in
 the file. Preserve assignments, replacements and clears. For each entry,
 check `format`, `context`, `type`, `emotion` and `max-width`. Keep absent
 values distinct from explicit empty values. Include relevant glossary terms.
+
+When authoring an ambiguous label, put details specific to that label in
+its entry. For example, explain that *Add* combines color channels. Keep
+shared instructions on the group. If a batch relies on inherited context,
+explain which entries the group fields cover. The [UI study](comparison.md#ui-translation-quality-and-value)
+tested one label per request. Check multi-entry batches separately.
 
 ## 3. Recommended prompt
 
