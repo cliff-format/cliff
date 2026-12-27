@@ -30,20 +30,31 @@ for malformed inputs and message validation.
 | Project | Language | Level | Notes |
 | --- | --- | --- | --- |
 | [cliff-python](https://github.com/cliff-format/cliff-python) (cliff-python) | Python 3.11+ | Validator, Parser, Tolerant parser, Serializer, Style checker, Converter | MIT, zero runtime dependencies; strict and tolerant modes (`--tolerant`), style checking (`--style`), opt-in layout enforcement (`--check-layout`); bidirectional converters for XLIFF, PO, Fluent, JSON, YAML, CSV, Android, iOS |
-| [cliff-test/tools/cliff_validator.py](https://github.com/cliff-format/cliff-test/tools/cliff_validator.py) | Python 3.11+ | Validator, Style checker, Tolerant parser (delegates to cliff-python) | Reference validator used by the conformance fixtures |
+| [cliff-test/tools/cliff_validator.py](https://github.com/cliff-format/cliff-test/blob/main/tools/cliff_validator.py) | Python 3.11+ | Validator, Style checker, Tolerant parser (delegates to cliff-python) | Reference validator used by the conformance fixtures |
 
 ## Test and benchmark tooling
 
+The [six-label UI study](comparison.md#ui-translation-quality-and-value)
+provides the translation quality and value ranking. See the
+[evidence index](comparison.md#evidence-and-reproduction) for the exact
+test revision and dataset. Relay and round-trip results are supplementary.
+
 | Project | Location |
 | --- | --- |
-| Conformance fixtures (valid/invalid) | [cliff-test/tests/fixtures](https://github.com/cliff-format/cliff-test/tests/fixtures) |
-| Token benchmark | [cliff-test/tools/token_benchmark.py](https://github.com/cliff-format/cliff-test/tools/token_benchmark.py) |
-| Edit robustness protocol | [cliff-test/tests/edit-robustness](https://github.com/cliff-format/cliff-test/tests/edit-robustness) |
-| Translation quality corpus | [cliff-test/tests/quality](https://github.com/cliff-format/cliff-test/tests/quality) |
-| **CLIFF 1.2 offline benchmark** | [Ten formats and three SDKs](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md) |
+| Conformance fixtures | [Valid and invalid documents](https://github.com/cliff-format/cliff-test/tree/main/tests/fixtures) |
+| Edit robustness protocol | [Ordered edit tasks](https://github.com/cliff-format/cliff-test/tree/main/tests/edit-robustness) |
+| CLIFF 1.2 offline benchmark | [File size, fidelity and SDK behavior](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md) |
+| CLIFF 1.2 external audit | [Text preservation across ten sources](https://github.com/cliff-format/cliff-test/blob/main/benchmark/external-v1.2/report.md) |
+
+### Historical experiments
+
+| Project | Location |
+| --- | --- |
+| Token benchmark | [Version 1.1 token counter](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/token_benchmark.py) |
+| Document translation corpus | [Version 1.1 fixtures](https://github.com/cliff-format/cliff-test/tree/v1.1/tests/quality) |
 | Historical CLARION study | [Original results](https://github.com/cliff-format/cliff-test/blob/v1.1/BENCHMARK.md) |
 | Benchmark data bundle (raw + computed) | [cliff-test/benchmark/clarion-2026-09-21](https://github.com/cliff-format/cliff-test/tree/v1.1/benchmark/clarion-2026-09-21) |
-| Benchmark tooling | [cliff-test/tools/audit_report.mjs](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/audit_report.mjs) (audit + unified metrics), [cliff-test/tools/qe_score.py](https://github.com/cliff-format/cliff-test/tools/qe_score.py) (reference-free QE, optional), [cliff-test/tools/package_benchmark.py](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/package_benchmark.py) (public bundle) |
+| Benchmark tooling | [Audit](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/audit_report.mjs), [quality estimation](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/qe_score.py) and [packaging](https://github.com/cliff-format/cliff-test/blob/v1.1/tools/package_benchmark.py) |
 
 ## Third-party implementations
 

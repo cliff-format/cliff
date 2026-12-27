@@ -3,7 +3,9 @@
 The [offline benchmark](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md)
 checked 100 sequential CLIFF edits and 304 applicable CLIFF edits across
 the core corpus. All passed. A deterministic editor applied these changes.
-The results give no model success rate.
+The [UI translation study](comparison.md#ui-translation-quality-and-value)
+scored individual translated labels. Neither test estimates how often a
+model edits a complete file correctly.
 
 ## 1. Preserve identity
 

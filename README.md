@@ -64,6 +64,26 @@ See the [format comparison](docs/comparison.md) and [editing guidance](docs/ai-s
 
 ## Measured evidence
 
+### UI translation quality and value
+
+**CLIFF entry context ranked first for quality and value** among three
+layouts tested on six ambiguous English UI labels. The same model translated
+each label into Simplified Chinese, Japanese and German. Every layout
+supplied the same scene, including PO through its extracted comments.
+
+| Context placement | Pass rate | Estimated credits per 1,000 translations |
+| --- | ---: | ---: |
+| CLIFF entry | **90.74%** | **15.92** |
+| CLIFF group | 87.04% | 16.74 |
+| PO with comments | 85.19–87.04% | 17.21 |
+
+Each layout had 108 matched trials. Two unresolved PO trials account for
+the range. The value ranking depends on how reviewers treat retained
+English terms. The cost difference nearly disappears without input caching.
+See the [study design, results and limitations](docs/comparison.md#ui-translation-quality-and-value).
+
+### File size, preservation and editing
+
 The [CLIFF 1.2 offline benchmark](https://github.com/cliff-format/cliff-test/blob/main/benchmark/offline-v1.2/report.md)
 compares ten exporters on the same English and Chinese content.
 
@@ -80,8 +100,8 @@ compares ten exporters on the same English and Chinese content.
   canonical output before and after the tested edit on 7,313 inputs per SDK,
   counting source and reference versions separately.
 
-These tests measure file size, text preservation and deterministic edits.
-They do not measure translation quality or how often a model returns valid files.
+The offline checks use deterministic edits. Neither study measures how often
+a model returns a complete, valid localization file.
 
 ## Contributing
 
